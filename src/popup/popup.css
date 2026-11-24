@@ -1,0 +1,251 @@
+/* Mini Media Player card.
+   Colors come from the artwork: the background worker computes a muted palette
+   and the popup only ever sets --c1 / --c2. Everything else here is neutral. */
+
+/* Registered so the browser can animate the colors (and the gradient built from them). */
+@property --c1 { syntax: '<color>'; inherits: true; initial-value: #1d1e22; }
+@property --c2 { syntax: '<color>'; inherits: true; initial-value: #2a2c33; }
+
+* { box-sizing: border-box; }
+
+html, body {
+  margin: 0;
+  background: #141417;
+  color-scheme: dark;
+}
+
+body {
+  width: 344px;
+  height: 154px;
+  overflow: hidden;
+  font-family: "Segoe UI Variable", "Segoe UI", system-ui, -apple-system, "Helvetica Neue", sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+.card {
+  --c1: #1d1e22;
+  --c2: #2a2c33;
+  --radius: 0px; /* the popup window's corners belong to the browser */
+  position: relative;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  border-radius: var(--radius);
+  color: #fff;
+  background:
+    radial-gradient(120% 150% at 0% 0%, var(--c2) 0%, transparent 62%),
+    var(--c1);
+  transition: --c1 .7s ease, --c2 .7s ease;
+  animation: pop .18s cubic-bezier(.2, .8, .2, 1) both;
+}
+
+/* ---- Artwork, feathered into the background -------------------------- */
+
+.art {
+  position: absolute;
+  top: 0; right: 0; bottom: 0;
+  width: 58%;
+  pointer-events: none;
+  -webkit-mask-image: linear-gradient(to right,
+    transparent 0%, rgba(0,0,0,.05) 8%, rgba(0,0,0,.2) 22%,
+    rgba(0,0,0,.5) 40%, rgba(0,0,0,.8) 58%, #000 78%);
+          mask-image: linear-gradient(to right,
+    transparent 0%, rgba(0,0,0,.05) 8%, rgba(0,0,0,.2) 22%,
+    rgba(0,0,0,.5) 40%, rgba(0,0,0,.8) 58%, #000 78%);
+}
+
+/* Slight darkening toward the bottom keeps the progress bar legible on bright covers. */
+.art::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(to top, rgba(0,0,0,.28), transparent 45%);
+}
+
+.layer {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: 0;
+  transition: opacity .6s ease;
+}
+.layer.on { opacity: 1; }
+
+/* ---- Content ----------------------------------------------------------- */
+
+.content {
+  position: relative;
+  z-index: 2;
+  height: 100%;
+  padding: 14px 18px 16px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+
+.top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 14px;
+}
+
+.source {
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: .14em;
+  text-transform: uppercase;
+  opacity: .62;
+}
+
+.text {
+  max-width: 70%;
+  transition: opacity .11s ease;
+}
+.text.fading { opacity: 0; }
+
+.title {
+  margin: 0;
+  font-size: 16px;
+  line-height: 1.2;
+  font-weight: 700;
+  letter-spacing: -.01em;
+  text-shadow: 0 1px 14px rgba(0,0,0,.25);
+  /* Long titles: two lines, then an ellipsis. */
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+}
+
+.artist {
+  margin: 3px 0 0;
+  font-size: 12px;
+  opacity: .68;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* ---- Controls ---------------------------------------------------------- */
+
+.controls {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  margin-left: -5px;
+}
+
+button {
+  all: unset;
+  box-sizing: border-box;
+  width: 30px;
+  height: 30px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  color: #fff;
+  opacity: .74;
+  cursor: pointer;
+  transition: transform .28s cubic-bezier(.4, 0, .2, 1), opacity .2s ease;
+}
+button svg { width: 18px; height: 18px; fill: currentColor; }
+
+/* Hover: the button grows slightly and eases back, like a dock icon. No backgrounds. */
+button:hover:not(:disabled) { opacity: 1; transform: scale(1.16); }
+button:active:not(:disabled) { transform: scale(.95); transition-duration: .08s; }
+button:focus-visible { outline: 2px solid rgba(255,255,255,.7); outline-offset: 1px; }
+button:disabled { opacity: .26; cursor: default; }
+
+/* Play/pause is the primary control: bigger and fully opaque, no circle behind it. */
+button.primary {
+  width: 40px;
+  height: 40px;
+  opacity: 1;
+}
+button.primary:disabled { opacity: .4; }
+button.primary svg { width: 27px; height: 27px; }
+
+/* ---- Source switcher (only when more than one source is open) ----------- */
+
+.dots { position: relative; height: 7px; }
+.dots[hidden] { display: none; }
+
+.dot {
+  position: absolute;
+  top: 0;
+  width: 7px;
+  height: 7px;
+  border-radius: 99px;
+  background: rgba(255,255,255,.42);
+  opacity: 1;
+  transition: background-color .2s ease;
+}
+.dot::after { content: ""; position: absolute; inset: -8px -3px; } /* bigger hit area */
+.dot:hover:not(:disabled) { background: rgba(255,255,255,.8); }
+
+/* The active marker: slides over the dots. Both edges animate, the trailing one
+   slightly late (set from JS), so it stretches toward the clicked dot, then settles. */
+.pill {
+  position: absolute;
+  top: 0;
+  height: 7px;
+  border-radius: 99px;
+  background: #fff;
+  pointer-events: none;
+  transition: left .3s cubic-bezier(.4, 0, .2, 1), right .3s cubic-bezier(.4, 0, .2, 1);
+}
+
+/* ---- Progress ---------------------------------------------------------- */
+
+.progress {
+  position: absolute;
+  left: 0; right: 0; bottom: 0;
+  height: 12px;
+  z-index: 3;
+  pointer-events: none;
+}
+.progress.seekable { pointer-events: auto; cursor: pointer; }
+.card[data-empty="true"] .progress { display: none; }
+.progress::before,
+.progress i {
+  content: "";
+  position: absolute;
+  left: 0; bottom: 0;
+  height: 3px;
+  transition: height .12s ease;
+}
+.progress::before { right: 0; background: rgba(255,255,255,.12); }
+.progress i {
+  width: 100%;
+  background: rgba(255,255,255,.78);
+  transform-origin: left center;
+  transform: scaleX(var(--p, 0));
+  transition: transform .25s linear, height .12s ease;
+}
+.progress.seekable:hover::before,
+.progress.seekable:hover i { height: 5px; }
+
+/* ---- Motion ------------------------------------------------------------ */
+
+@keyframes pop {
+  from { opacity: 0; transform: translateY(6px) scale(.97); }
+  to   { opacity: 1; transform: none; }
+}
+@keyframes unpop {
+  to { opacity: 0; transform: translateY(4px) scale(.98); }
+}
+.card.closing { animation: unpop .14s ease-in both; }
+
+/* First paint: show the right colors immediately instead of animating from the defaults. */
+.no-trans, .no-trans * { transition: none !important; }
+
+@media (prefers-reduced-motion: reduce) {
+  .card, .card * {
+    animation-duration: .01ms !important;
+    transition-duration: .01ms !important;
+  }
+}

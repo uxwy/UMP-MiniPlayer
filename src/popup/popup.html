@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>UMP MiniPlayer</title>
+  <link rel="stylesheet" href="popup.css">
+</head>
+<body>
+  <div class="card no-trans" id="card" data-empty="true" data-playing="false">
+    <!-- Artwork: two layers so a track change cross-fades instead of flashing. -->
+    <div class="art" aria-hidden="true">
+      <img class="layer" id="artA" alt="">
+      <img class="layer" id="artB" alt="">
+    </div>
+
+    <div class="content">
+      <div class="top">
+        <span class="source" id="source"></span>
+        <div class="dots" id="dots" hidden></div>
+      </div>
+
+      <div class="text" id="text">
+        <h1 class="title" id="title"></h1>
+        <p class="artist" id="artist"></p>
+      </div>
+
+      <div class="controls" id="controls">
+        <button data-action="previous" title="Previous" aria-label="Previous">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 5h2v14H6zM20 5v14L9 12z"/></svg>
+        </button>
+        <button data-action="rewind" title="Back 10 seconds" aria-label="Back 10 seconds">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M12 5V1L7 6l5 5V7c3.31 0 6 2.69 6 6s-2.69 6-6 6-6-2.69-6-6H4c0 4.42 3.58 8 8 8s8-3.58 8-8-3.58-8-8-8z"/>
+            <text x="12" y="16.3" text-anchor="middle" font-size="6.4" font-weight="700" font-family="system-ui, sans-serif">10</text>
+          </svg>
+        </button>
+        <button class="primary" data-action="playPause" title="Play / pause" aria-label="Play / pause">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path id="playPath" d="M8 5v14l11-7z"/></svg>
+        </button>
+        <button data-action="forward" title="Forward 10 seconds" aria-label="Forward 10 seconds">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M12 5V1l5 5-5 5V7c-3.31 0-6 2.69-6 6s2.69 6 6 6 6-2.69 6-6h2c0 4.42-3.58 8-8 8s-8-3.58-8-8 3.58-8 8-8z"/>
+            <text x="12" y="16.3" text-anchor="middle" font-size="6.4" font-weight="700" font-family="system-ui, sans-serif">10</text>
+          </svg>
+        </button>
+        <button data-action="next" title="Next" aria-label="Next">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 5h2v14h-2zM4 5v14l11-7z"/></svg>
+        </button>
+      </div>
+    </div>
+
+    <div class="progress" id="progress"><i id="bar"></i></div>
+  </div>
+  <script src="popup.js"></script>
+</body>
+</html>
