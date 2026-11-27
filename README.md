@@ -69,64 +69,10 @@ server. It reads what's playing from the pages you already have open, and downlo
 sites' own image servers to pick colors. The only thing it stores is the browser's temporary session storage,
 which is cleared when you close the browser.
 
-## How it works
-```
-site adapter --> content.js --> background.js <-- popup.js
-(one per site)   (events)       (sessions,        (only
-                                 colors)           renders)
-```
-- **Platform adapters** (`src/platforms/`) are the only code that knows about a specific site.
-- **`content.js`** is generic: it listens for media events, builds one normalized state and sends it.
-- **`background.js`** keeps one session per tab, chooses which to show, and extracts the artwork palette.
-- **The popup** never touches site specifics. It only renders the normalized state.
-
-Normalized state:
-```js
-{
-  source, sourceLabel, title, artist, artwork, mediaId,
-  isAd, playing, tabId, palette: { c1, c2 },
-  position: { currentTime, duration, rate, at },
-  controls: { playPause, seek, previous, next }
-}
-```
-
-### Adding a site
-1. Add `src/platforms/yoursite.js`. Follow the contract at the top of `src/platforms/base.js`.
-2. Add a `content_scripts` entry for it in `manifest.json`.
-3. Add its URL (and its image host) to `host_permissions`.
-4. Rebuild the Firefox version (see below).
-
-Nothing in the popup or background needs to change.
-
-### The Firefox version
-Firefox runs the background code differently from Chrome (as an event page rather than a service worker) and
-uses its own `browser` API, so the `firefox/` folder is **generated** from the Chrome source:
-
-```
-python3 tools/build_firefox.py
-```
-
-Edit the code in `src/`, then rebuild. Don't edit files inside `firefox/` by hand, because a rebuild
-overwrites them. The one exception is the add-on ID in `firefox/manifest.json`
-(`browser_specific_settings.gecko.id`): set it once and rebuilds keep it.
-
-### Layout
-```
-manifest.json                   Chrome / Edge / Brave manifest
-icons/                          toolbar icons
-src/platforms/                  one adapter per site + shared helpers (base.js)
-src/content/content.js          generic detection and commands
-src/background/background.js    sessions, which source to show
-src/background/palette.js       artwork -> muted palette
-src/popup/                      the player card
-firefox/                        generated Firefox version (see above)
-tools/build_firefox.py          builds firefox/ from src/
-docs/screenshots/               README images
-```
-
 ## Contributing
-Bug reports and fixes are welcome, especially for site changes. Keep the UI independent of any one site:
-site-specific code belongs in an adapter.
+Bug reports and fixes are welcome, especially when a site changes and something stops working.
+Developer notes (code structure, adding a site, building the Firefox version) are in
+[DEVELOPING.md](DEVELOPING.md).
 
 ## License
 [MIT](LICENSE). You're free to use, modify and share this code, including commercially, as long as you keep the
