@@ -41,8 +41,7 @@ python3 tools/build_firefox.py      (Windows: py tools/build_firefox.py)
 
 Edit the code in `src/`, then rebuild. Don't edit files inside `firefox/` by hand, because a rebuild
 overwrites them. The add-on ID and minimum Firefox version live in `tools/firefox_settings.json`.
-It needs Python 3.8+ and nothing else, and the output is identical every time. Full details are in
-[BUILD_FIREFOX.md](BUILD_FIREFOX.md).
+It needs Python 3.8+ and nothing else, and the output is identical every time.
 
 ## Testing your changes
 **Chrome, Edge, Brave:** open `chrome://extensions` (or `edge://extensions`, `brave://extensions`), turn on
