@@ -44,6 +44,20 @@ overwrites them. The add-on ID and minimum Firefox version live in `tools/firefo
 It needs Python 3.8+ and nothing else, and the output is identical every time. Full details are in
 [BUILD_FIREFOX.md](BUILD_FIREFOX.md).
 
+## Testing your changes
+**Chrome, Edge, Brave:** open `chrome://extensions` (or `edge://extensions`, `brave://extensions`), turn on
+**Developer mode**, click **Load unpacked** and select the main folder (the one with `manifest.json`).
+After each change, press the reload icon on the extension's card and reload your media tabs.
+
+**Firefox:**
+1. Rebuild first, so `firefox/` matches your changes.
+2. Open `about:debugging#/runtime/this-firefox`.
+3. Click **Load Temporary Add-on…** and select `firefox/manifest.json`.
+4. Make sure the add-on is allowed on the YouTube, Spotify and SoundCloud sites
+   (`about:addons` → UMP MiniPlayer → Permissions), then reload your media tabs.
+
+Firefox removes temporary add-ons when it closes, so you have to load it again next time.
+
 ## Layout
 ```
 manifest.json                   Chrome / Edge / Brave manifest
