@@ -25,7 +25,7 @@ from the artwork itself.
 
 ## Install
 
-This isn't on a browser store yet, so you install it by hand. It takes about a minute.
+Firefox users can install it from the Firefox Add-ons store. For Chrome, Edge and Brave it's a manual install that takes about a minute.
 
 ### Chrome, Edge, Brave (and other Chromium browsers)
 1. Download this repository (**Code → Download ZIP**) and extract it somewhere permanent.
@@ -39,17 +39,9 @@ To update, replace the files, press the reload icon on the extension's card, and
 Needs a Chromium-based browser, version 111 or newer.
 
 ### Firefox (version 140 or newer)
-The Firefox version lives in the **`firefox/`** folder.
-1. Download this repository and extract it.
-2. Open `about:debugging#/runtime/this-firefox`.
-3. Click **Load Temporary Add-on…** and select `firefox/manifest.json`.
-4. Open the add-on's permissions (`about:addons` → UMP MiniPlayer → Permissions) and make sure it
-   is allowed on the YouTube, Spotify and SoundCloud sites. Then reload your media tabs.
+**[Install from Firefox Add-ons](https://addons.mozilla.org/addon/ump-miniplayer/)**: click **Add to Firefox**, then allow it on the sites you use. It updates automatically.
 
-Firefox removes temporary add-ons when it closes, so you have to load it again next time.
-A signed version that stays installed will be linked from the Releases page when it is available.
-
-If the icon isn't visible in the toolbar, pin it from the puzzle-piece (Extensions) menu.
+If it doesn't detect your media, open `about:addons` → UMP MiniPlayer → Permissions and make sure it's allowed on the YouTube, Spotify and SoundCloud sites, then reload those tabs. If the icon isn't visible in the toolbar, pin it from the puzzle-piece (Extensions) menu.
 
 ## Known limitations
 - **Site changes can break things.** Spotify, SoundCloud and YouTube Music are read from the page's own
@@ -61,7 +53,9 @@ If the icon isn't visible in the toolbar, pin it from the puzzle-piece (Extensio
   "Up next" suggestion.
 - **Window shape and closing:** the browser owns the popup's corners and closes it when you click away,
   so the close fade only plays when you press Escape.
-- Not affiliated with, or endorsed by, YouTube, Google, Spotify or SoundCloud.
+
+## Disclaimer
+- UMP MiniPlayer is an independent project, not affiliated with or endorsed by YouTube, Google, Spotify, or SoundCloud.
 
 ## Privacy
 The extension runs entirely on your computer. It sends nothing anywhere and has no accounts, analytics or
